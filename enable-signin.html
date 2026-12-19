@@ -176,7 +176,7 @@ updateThemeToggleIcon();
 
 <div class="card">
   <p class="sub" style="margin:0 0 14px;">
-    Check a venue to make it available on Check-In. It turns off automatically 2 days after the event date &mdash;
+    Check a venue to make it available on Check-In. It turns off automatically 2 weeks after the event date &mdash;
     Shop Time, Trailer Loading, and Bunker Time are always available and don't need to be enabled.
     Changes save automatically when you check or uncheck a box, and each row confirms it saved.
   </p>
@@ -189,7 +189,7 @@ updateThemeToggleIcon();
 </div>
 
 <script>
-const CHECKIN_API_URL = "https://script.google.com/macros/s/AKfycbxHGsAnuVvfdr5O0-lC7U01tCclhAVIrrGEwLfVoaa142YYGU0OyX1tBCiK1nGOqf_n8A/exec";
+const CHECKIN_API_URL = "https://script.google.com/macros/s/AKfycbyh2E21uM3TooJlwllIOL4BfoHkcAnlNautV4zcpZpj2lEUnq66oDDN6TfUiaTbXgMsrQ/exec";
 
 function formatDateForOption(dateStr){
   if(!dateStr) return '';
@@ -224,11 +224,11 @@ async function fetchVenuesFresh(){
   return Array.isArray(venues) ? venues : [];
 }
 
-// Two days after the event the sign-in closes by itself, whatever the checkbox says.
+// Two weeks after the event the sign-in closes by itself, whatever the checkbox says.
 function signInExpired(eventDate){
   const today = new Date(); today.setHours(0,0,0,0);
   const expiresAt = new Date(String(eventDate).slice(0, 10) + 'T00:00:00');
-  expiresAt.setDate(expiresAt.getDate() + 2);
+  expiresAt.setDate(expiresAt.getDate() + 14);
   return today > expiresAt;
 }
 
@@ -238,7 +238,7 @@ async function fetchSignInToggleList(){
     const venues = await fetchVenuesFresh();
 
     const today = new Date(); today.setHours(0,0,0,0);
-    const weekAgo = new Date(today); weekAgo.setDate(today.getDate() - 7);
+    const weekAgo = new Date(today); weekAgo.setDate(today.getDate() - 14);
     const twoMonthsAhead = new Date(today); twoMonthsAhead.setMonth(today.getMonth() + 2);
 
     const dated = venues
@@ -345,18 +345,7 @@ fetchSignInToggleList();
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' }).then(reg => {
-      reg.update().catch(() => {});
-    }).catch(() => {});
-  });
-  // iOS Safari in particular can hang onto an old service worker long after a new
-  // one has taken over. Once the new one activates and claims this page, reload
-  // once so the person actually sees the update instead of a stale cached copy.
-  let swRefreshedOnce = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (swRefreshedOnce) return;
-    swRefreshedOnce = true;
-    location.reload();
+    navigator.serviceWorker.register('service-worker.js').catch(() => {});
   });
 }
 </script>
